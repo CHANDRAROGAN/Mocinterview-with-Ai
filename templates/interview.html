@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Question {{ step }} of {{ total }} - {{ owner }}{% endblock %}
+{% block content %}
+<div class="call">
+  <div class="call-head">
+    <div><span class="muted">Mock Interview</span><br><strong>{{ tracks[record.track] }}</strong></div>
+    <div class="lang"><button type="button" data-lang="en">English</button><button type="button" data-lang="ta">தமிழ்</button></div>
+  </div>
+  {% set hi_en = "Hey " ~ record.candidate_name ~ "! Welcome to the mock interview. I am your interviewer today. " if step == 1 else "" %}
+  {% set hi_ta = "வணக்கம் " ~ record.candidate_name ~ "! Mock interview-க்கு வரவேற்கிறோம். " if step == 1 else "" %}
+  <p id="question" data-en="{{ hi_en ~ question.question }}" data-ta="{{ hi_ta ~ question_ta }}">{{ hi_en ~ question.question }}</p>
+  <p class="muted">Question {{ step }}/{{ total }}</p>
+  <div class="stage">
+    <div class="tile"><div id="orb" class="orb" aria-label="AI interviewer">{{ owner[0] }}</div></div>
+    <div class="tile dark"><video id="camera" autoplay muted playsinline></video><span class="name">{{ record.candidate_name }}</span></div>
+  </div>
+  <div class="controls">
+    <button type="button" id="repeat" title="Hear question">🔊</button>
+    <span>
+      <button type="button" id="mic" aria-pressed="false" title="Answer by voice">🎤</button>
+      <a class="end" href="{{ url_for('index') }}" title="End interview">📞</a>
+      <button type="button" id="cam" aria-pressed="false" title="Camera on or off">📷</button>
+    </span>
+    <button type="button" id="join" class="btn">Start</button>
+  </div>
+</div>
+<div class="caption"><div class="dot">{{ owner[0] }}</div><div><div id="said"></div><div id="status" role="status">Press Start, then answer by voice or typing.</div><div id="body" role="status"></div></div></div>
+<form method="post" class="card form-grid">
+  <input type="hidden" name="question_id" value="{{ question.id }}">
+  <input type="hidden" name="body_notes" id="notes">
+  <label class="full">Your Answer / உங்கள் பதில்<textarea id="answer" name="answer_text" rows="4" required></textarea></label>
+  <div class="full actions"><button type="submit" class="btn">Submit &amp; Score Answer</button></div>
+</form>
+<script type="module" src="{{ url_for('static', filename='interview.js') }}"></script>
+{% endblock %}

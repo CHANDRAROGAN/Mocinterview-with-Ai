@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <span class="pill">{{ llm_mode }}</span>
+  <h1>{{ owner }}: AI Mock Interview</h1>
+  <p>Upload a <code>.pdf</code> or <code>.txt</code> resume (or paste text) to generate structured interview questions, track session state, and inspect rubric scores.</p>
+</section>
+
+<section class="card">
+  <form action="{{ url_for('start_interview') }}" method="post" enctype="multipart/form-data" class="form-grid" onsubmit="try{sessionStorage.setItem('lang',this.querySelector('#lang').value)}catch(e){}">
+    <label class="full">
+      Interviewer Language / நேர்காணல் மொழி
+      <select id="lang" required>
+        <option value="">Choose / தேர்வு செய்யுங்கள்</option>
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </label>
+    <label class="full">
+      Interview Track
+      <select name="track" required>
+        <option value="">Select a track</option>
+        {% for k, v in tracks.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>
+      Your Name
+      <input type="text" name="candidate_name" value="{{ owner }}" placeholder="{{ owner }}" required>
+    </label>
+    <label>
+      Target Role
+      <input type="text" name="target_role" value="Junior Engineer (Fresher)" required>
+    </label>
+    <label>
+      Experience Level
+      <select name="experience_level">
+        <option>Final-Year Diploma Student</option>
+        <option>Fresher (0-1 yr)</option>
+        <option>Final-Year Intern</option>
+        <option>Graduate Trainee</option>
+      </select>
+    </label>
+    <label>
+      Resume File (.pdf or .txt, max 2 MB)
+      <input type="file" name="resume" accept=".pdf,.txt">
+    </label>
+    <label class="full">
+      Or Paste Resume Summary
+      <textarea name="resume_text" rows="4" placeholder="Diploma CSE student. Skills: VLAN, DHCP, Python, MySQL. Built a ... project."></textarea>
+    </label>
+    <div class="full actions">
+      <button type="submit" class="btn">Start Mock Interview</button>
+      {% if active_id %}
+        <a class="btn secondary" href="{{ url_for('interview_room', interview_id=active_id) }}">Resume Active Session</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

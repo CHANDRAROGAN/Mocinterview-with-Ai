@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ owner }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">{{ owner }}</a>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">New Session</a>
+      {% if session.is_admin %}<a href="{{ url_for('dashboard') }}">Feedback Dashboard</a> <a href="{{ url_for('logout') }}">Log out</a>{% else %}<a href="{{ url_for('login') }}">Admin Login</a>{% endif %}
+    </nav>
+  </header>
+
+  <div class="college"><strong>{{ college }}</strong><span>AI Mock Interview by {{ owner }}</span></div>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert {{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><img class="author" src="{{ url_for('static', filename='author.png') }}" alt="{{ owner }}"><br><strong>Author</strong><br>Developed by {{ owner }} &middot; {{ college }}</footer>
+</body>
+</html>

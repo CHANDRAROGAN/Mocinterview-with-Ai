@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="card form-grid">
+  <h1 class="full">Admin Login</h1>
+  <label class="full">Username<input name="username" autocomplete="username" required></label>
+  <label class="full">Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <div class="full actions"><button class="btn">Log in</button></div>
+</form>
+{% endblock %}

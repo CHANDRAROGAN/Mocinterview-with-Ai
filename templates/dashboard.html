@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Feedback Dashboard - {{ owner }}{% endblock %}
+{% block content %}
+<h1>Feedback Dashboard</h1>
+
+{% if selected %}
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="muted">Overall Score</span>
+    <strong>{{ selected.overall_score if selected.overall_score is not none else "In progress" }}{% if selected.overall_score is not none %}/10{% endif %}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="muted">Clarity</span>
+    <strong>{{ avg_clarity }}/10</strong>
+  </div>
+  <div class="stat-card">
+    <span class="muted">Technical Depth</span>
+    <strong>{{ avg_depth }}/10</strong>
+  </div>
+  <div class="stat-card">
+    <span class="muted">Structure</span>
+    <strong>{{ avg_structure }}/10</strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ selected.candidate_name }} &mdash; {{ selected.target_role }}</h2>
+  <p class="muted">{{ tracks[selected.track] }} | Skills parsed: {{ selected.skills | join(", ") }} | Source: {{ selected.resume_filename }}</p>
+  {% for ans in selected.answers %}
+    {% set q = (selected.questions | selectattr("id", "equalto", ans.question_id) | first) %}
+    <article class="feedback-item">
+      <div class="meta-row">
+        <strong>Q{{ ans.question_id }}: {{ q.question if q else "" }}</strong>
+        <span class="pill">{{ ans.score }}/10</span>
+      </div>
+      <p><strong>Your answer:</strong> {{ ans.answer }}</p>
+      <p><strong>Strengths:</strong> {{ ans.strengths | join(" ") }}</p>
+      <p><strong>Next step:</strong> {{ ans.improvements | join(" ") }}</p>
+      {% if ans.body_language %}<p><strong>Body language:</strong> {{ ans.body_language }}</p>{% endif %}
+      <p class="muted"><strong>Stronger sample answer:</strong> {{ ans.sample_better_answer }}</p>
+    </article>
+  {% else %}
+    <p class="muted">No answers submitted in this session yet.</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Saved Sessions</h2>
+  <div style="overflow-x:auto"><table class="table">
+    <thead>
+      <tr>
+        <th>Candidate</th>
+        <th>Track</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Score</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td>{{ s.candidate_name }}</td>
+        <td>{{ tracks[s.track] }}</td>
+        <td>{{ s.target_role }}</td>
+        <td>{{ s.status }}</td>
+        <td>{{ s.overall_score if s.overall_score is not none else "-" }}</td>
+        <td>
+          <a href="{{ url_for('dashboard', session_id=s.id) }}">Inspect</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
